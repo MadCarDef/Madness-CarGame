@@ -1,0 +1,1498 @@
+<!doctype html>
+<html lang="tr">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Turbo Racer 3D - Next Gen</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      color: white;
+    }
+
+    html {
+      width: 100%;
+      height: 100%;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    }
+
+    /* === MODERN UI COMPONENTS === */
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      animation: fadeIn 0.5s forwards;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* === MAIN MENU === */
+    .menu-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    }
+
+    .logo {
+      font-size: clamp(48px, 8vw, 96px);
+      font-weight: 900;
+      margin-bottom: 20px;
+      text-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      letter-spacing: -2px;
+      animation: logoFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .tagline {
+      font-size: clamp(16px, 3vw, 24px);
+      opacity: 0.9;
+      margin-bottom: 50px;
+      font-weight: 600;
+    }
+
+    .menu-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      width: 90%;
+      max-width: 1000px;
+      margin-bottom: 50px;
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(20px);
+      padding: 25px;
+      border-radius: 20px;
+      border: 2px solid rgba(255,255,255,0.2);
+      transition: all 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255,255,255,0.5);
+    }
+
+    .stat-label {
+      font-size: 14px;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .stat-value {
+      font-size: clamp(24px, 5vw, 42px);
+      font-weight: 900;
+    }
+
+    .menu-buttons {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 15px 35px;
+      font-size: clamp(14px, 2.5vw, 18px);
+      font-weight: 700;
+      background: rgba(255,255,255,0.2);
+      border: 2px solid white;
+      border-radius: 50px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s;
+      backdrop-filter: blur(10px);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn:hover {
+      background: rgba(255,255,255,0.3);
+      transform: scale(1.05);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    /* === GARAGE === */
+    .garage-bg {
+      background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+      overflow-y: auto;
+      padding: 40px 20px;
+    }
+
+    .garage-header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .garage-title {
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 900;
+      margin-bottom: 15px;
+    }
+
+    .garage-balance {
+      font-size: clamp(24px, 4vw, 36px);
+      color: #ffd700;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .coin-icon {
+      font-size: clamp(32px, 5vw, 48px);
+      animation: coinSpin 3s ease-in-out infinite;
+    }
+
+    @keyframes coinSpin {
+      0%, 100% { transform: rotateY(0deg); }
+      50% { transform: rotateY(180deg); }
+    }
+
+    .cars-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 30px;
+      max-width: 1400px;
+      margin: 0 auto 40px;
+      padding: 0 20px;
+    }
+
+    .car-card {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(20px);
+      border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 25px;
+      padding: 30px;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .car-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .car-card:hover {
+      transform: translateY(-15px) scale(1.02);
+      border-color: rgba(255,255,255,0.4);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    }
+
+    .car-card:hover::before {
+      opacity: 1;
+    }
+
+    .car-card.owned {
+      border-color: #00ff88;
+      box-shadow: 0 0 40px rgba(0,255,136,0.3);
+    }
+
+    .car-card.selected {
+      border-color: #ffd700;
+      box-shadow: 0 0 40px rgba(255,215,0,0.5);
+      background: rgba(255,215,0,0.1);
+    }
+
+    .car-badge {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      z-index: 1;
+    }
+
+    .car-badge.owned-badge {
+      background: linear-gradient(135deg, #00ff88, #00d4aa);
+      color: #000;
+    }
+
+    .car-badge.selected-badge {
+      background: linear-gradient(135deg, #ffd700, #ffed4e);
+      color: #000;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .car-visual {
+      font-size: 120px;
+      text-align: center;
+      margin: 20px 0;
+      filter: drop-shadow(0 20px 40px rgba(0,0,0,0.5));
+      transition: transform 0.3s;
+    }
+
+    .car-card:hover .car-visual {
+      transform: scale(1.1) rotateZ(-5deg);
+    }
+
+    .car-name {
+      font-size: 28px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #fff, #aaa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .car-specs {
+      margin: 25px 0;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .spec-bar-container {
+      width: 100%;
+      height: 10px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 8px;
+      position: relative;
+    }
+
+    .spec-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #00ff88, #00d4ff);
+      border-radius: 10px;
+      transition: width 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .spec-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      to { left: 100%; }
+    }
+
+    .car-price {
+      font-size: 42px;
+      font-weight: 900;
+      text-align: center;
+      margin: 25px 0;
+      background: linear-gradient(135deg, #ffd700, #ffed4e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .car-btn {
+      width: 100%;
+      padding: 18px;
+      font-size: 18px;
+      font-weight: 800;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .car-btn.buy {
+      background: linear-gradient(135deg, #00ff88, #00d4ff);
+      color: #000;
+    }
+
+    .car-btn.select {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+
+    .car-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    .car-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .car-btn:disabled {
+      background: #333;
+      color: #666;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    /* === GAME HUD === */
+    .game-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .hud-item {
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(20px);
+      padding: 15px 25px;
+      border-radius: 15px;
+      border: 2px solid rgba(255,255,255,0.2);
+      min-width: 120px;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      opacity: 0.7;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+    }
+
+    .hud-value {
+      font-size: clamp(20px, 4vw, 32px);
+      font-weight: 900;
+    }
+
+    .speedometer {
+      position: absolute;
+      bottom: 40px;
+      right: 40px;
+      width: clamp(150px, 20vw, 220px);
+      height: clamp(150px, 20vw, 220px);
+      background: rgba(0,0,0,0.9);
+      backdrop-filter: blur(20px);
+      border-radius: 50%;
+      border: 5px solid rgba(255,255,255,0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+
+    .speed-value {
+      font-size: clamp(48px, 8vw, 72px);
+      font-weight: 900;
+      color: #00ff88;
+      line-height: 1;
+    }
+
+    .speed-unit {
+      font-size: clamp(16px, 3vw, 24px);
+      opacity: 0.7;
+      margin-top: 5px;
+    }
+
+    .controls-panel {
+      position: absolute;
+      top: 50%;
+      left: 30px;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(20px);
+      padding: 25px;
+      border-radius: 15px;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin: 12px 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .key-btn {
+      background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-weight: 800;
+      min-width: 45px;
+      text-align: center;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+
+    /* === GAME OVER === */
+    .gameover-bg {
+      background: rgba(0,0,0,0.95);
+      backdrop-filter: blur(20px);
+    }
+
+    .gameover-title {
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 900;
+      margin-bottom: 25px;
+      background: linear-gradient(135deg, #ff4444, #ff8888);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: titleShake 0.5s;
+    }
+
+    @keyframes titleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    .final-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+      max-width: 700px;
+      width: 90%;
+    }
+
+    .final-stat-card {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      padding: 20px 15px;
+      border-radius: 15px;
+      border: 2px solid rgba(255,255,255,0.1);
+      transition: all 0.3s;
+    }
+
+    .final-stat-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    .final-stat-label {
+      font-size: 11px;
+      opacity: 0.7;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .final-stat-value {
+      font-size: clamp(24px, 5vw, 38px);
+      font-weight: 900;
+      color: #00ff88;
+    }
+
+    .reward-box {
+      background: linear-gradient(135deg, rgba(255,215,0,0.2), rgba(255,237,78,0.1));
+      padding: 20px 40px;
+      border-radius: 20px;
+      border: 3px solid #ffd700;
+      margin-bottom: 25px;
+      animation: rewardPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes rewardPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(255,215,0,0.3); }
+      50% { transform: scale(1.05); box-shadow: 0 0 60px rgba(255,215,0,0.5); }
+    }
+
+    .reward-text {
+      font-size: clamp(20px, 4vw, 32px);
+      font-weight: 900;
+      color: #ffd700;
+    }
+
+    /* === COUNTDOWN === */
+    .countdown-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .countdown-number {
+      font-size: clamp(120px, 20vw, 220px);
+      font-weight: 900;
+      color: white;
+      text-shadow: 0 0 80px rgba(255,255,255,0.8);
+      animation: countdownAnim 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes countdownAnim {
+      0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+      50% { transform: scale(1.3) rotate(10deg); }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 768px) {
+      .controls-panel {
+        display: none;
+      }
+      
+      .speedometer {
+        bottom: 20px;
+        right: 20px;
+      }
+      
+      .hud-top {
+        gap: 10px;
+      }
+      
+      .hud-item {
+        padding: 10px 15px;
+        min-width: 90px;
+      }
+      
+      .cars-container {
+        grid-template-columns: 1fr;
+        padding: 0 15px;
+      }
+      
+      .menu-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .final-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      
+      .menu-buttons {
+        gap: 12px;
+        padding: 0 20px;
+      }
+      
+      .btn {
+        padding: 12px 25px;
+      }
+      
+      .gameover-bg {
+        padding: 20px 15px;
+        overflow-y: auto;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div id="app">
+   <canvas id="canvas"></canvas><!-- MAIN MENU -->
+   <div id="mainMenu" class="screen menu-bg">
+    <div class="logo">
+     🏎️ TURBO RACER
+    </div>
+    <div class="tagline">
+     Next Generation Racing
+    </div>
+    <div class="menu-stats">
+     <div class="stat-card">
+      <div class="stat-label">
+       Best Score
+      </div>
+      <div class="stat-value" id="menuBestScore">
+       0
+      </div>
+     </div>
+     <div class="stat-card">
+      <div class="stat-label">
+       Total Coins
+      </div>
+      <div class="stat-value" id="menuTotalCoins">
+       💰 0
+      </div>
+     </div>
+     <div class="stat-card">
+      <div class="stat-label">
+       Distance
+      </div>
+      <div class="stat-value" id="menuDistance">
+       0 KM
+      </div>
+     </div>
+     <div class="stat-card">
+      <div class="stat-label">
+       Races
+      </div>
+      <div class="stat-value" id="menuRaces">
+       0
+      </div>
+     </div>
+    </div>
+    <div class="menu-buttons"><button class="btn" onclick="startCountdown()">🏁 Start Race</button> <button class="btn" onclick="showGarage()">🚗 Garage</button>
+    </div>
+   </div><!-- GARAGE -->
+   <div id="garage" class="screen garage-bg hidden">
+    <div class="garage-header">
+     <div class="garage-title">
+      🚗 GARAGE
+     </div>
+     <div class="garage-balance"><span class="coin-icon">💰</span> <span id="garageBalance">0</span>
+     </div>
+    </div>
+    <div id="carsGrid" class="cars-container"></div>
+    <div style="text-align: center; padding-bottom: 40px;"><button class="btn" onclick="showMainMenu()">← Back to Menu</button>
+    </div>
+   </div><!-- GAME HUD -->
+   <div id="gameHud" class="game-hud hidden">
+    <div class="hud-top">
+     <div class="hud-item">
+      <div class="hud-label">
+       Score
+      </div>
+      <div class="hud-value" id="hudScore">
+       0
+      </div>
+     </div>
+     <div class="hud-item">
+      <div class="hud-label">
+       Coins
+      </div>
+      <div class="hud-value" id="hudCoins">
+       💰 0
+      </div>
+     </div>
+     <div class="hud-item">
+      <div class="hud-label">
+       Distance
+      </div>
+      <div class="hud-value" id="hudDistance">
+       0m
+      </div>
+     </div>
+    </div>
+    <div class="speedometer">
+     <div class="speed-value" id="speedValue">
+      0
+     </div>
+     <div class="speed-unit">
+      KM/H
+     </div>
+    </div>
+    <div class="controls-panel">
+     <div class="control-row">
+      <div class="key-btn">
+       W
+      </div><span>Accelerate</span>
+     </div>
+     <div class="control-row">
+      <div class="key-btn">
+       S
+      </div><span>Brake</span>
+     </div>
+     <div class="control-row">
+      <div class="key-btn">
+       A
+      </div><span>Left Lane</span>
+     </div>
+     <div class="control-row">
+      <div class="key-btn">
+       D
+      </div><span>Right Lane</span>
+     </div>
+     <div class="control-row">
+      <div class="key-btn">
+       ESC
+      </div><span>Exit</span>
+     </div>
+    </div>
+   </div><!-- GAME OVER -->
+   <div id="gameOver" class="screen gameover-bg hidden">
+    <div class="gameover-title">
+     💥 GAME OVER 💥
+    </div>
+    <div class="final-stats-grid">
+     <div class="final-stat-card">
+      <div class="final-stat-label">
+       🏆 Final Score
+      </div>
+      <div class="final-stat-value" id="finalScore">
+       0
+      </div>
+     </div>
+     <div class="final-stat-card">
+      <div class="final-stat-label">
+       📏 Distance
+      </div>
+      <div class="final-stat-value" id="finalDistance">
+       0m
+      </div>
+     </div>
+     <div class="final-stat-card">
+      <div class="final-stat-label">
+       ⚡ Max Speed
+      </div>
+      <div class="final-stat-value" id="finalMaxSpeed">
+       0 km/h
+      </div>
+     </div>
+     <div class="final-stat-card">
+      <div class="final-stat-label">
+       💰 Coins Collected
+      </div>
+      <div class="final-stat-value" id="finalCoins">
+       0
+      </div>
+     </div>
+    </div>
+    <div class="reward-box">
+     <div class="reward-text">
+      🎉 EARNED: <span id="earnedCoins">0</span> Coins! 🎉
+     </div>
+    </div>
+    <div class="menu-buttons"><button class="btn" onclick="startCountdown()">🔄 PLAY AGAIN</button> <button class="btn" onclick="showGarage()">🚗 GARAGE</button> <button class="btn" onclick="showMainMenu()">🏠 MAIN MENU</button>
+    </div>
+   </div>
+  </div>
+  <script>
+    // ============================================
+    // CAR DATABASE
+    // ============================================
+    const CARS = [
+      { id: 'starter', name: 'City Sedan', emoji: '🚗', price: 0, speed: 180, accel: 6, handling: 7, color: '#3498db' },
+      { id: 'compact', name: 'Compact Sport', emoji: '🚙', price: 800, speed: 200, accel: 7, handling: 8, color: '#e74c3c' },
+      { id: 'coupe', name: 'Sport Coupe', emoji: '🚘', price: 1500, speed: 220, accel: 8, handling: 8, color: '#f39c12' },
+      { id: 'muscle', name: 'Muscle Car', emoji: '🏎️', price: 2500, speed: 240, accel: 9, handling: 7, color: '#e67e22' },
+      { id: 'police', name: 'Police Interceptor', emoji: '🚓', price: 3200, speed: 260, accel: 9, handling: 9, color: '#3498db' },
+      { id: 'taxi', name: 'Turbo Taxi', emoji: '🚕', price: 4000, speed: 270, accel: 9, handling: 8, color: '#f1c40f' },
+      { id: 'super', name: 'Supercar', emoji: '🏁', price: 5500, speed: 290, accel: 10, handling: 9, color: '#e74c3c' },
+      { id: 'electric', name: 'Electric Beast', emoji: '⚡', price: 7000, speed: 310, accel: 10, handling: 10, color: '#1abc9c' },
+      { id: 'hyper', name: 'Hypercar', emoji: '💨', price: 9000, speed: 340, accel: 10, handling: 10, color: '#9b59b6' },
+      { id: 'formula', name: 'Formula Racer', emoji: '🏎️', price: 12000, speed: 380, accel: 10, handling: 10, color: '#c0392b' }
+    ];
+
+    // ============================================
+    // GAME STATE
+    // ============================================
+    const game = {
+      state: 'menu',
+      coins: 0,
+      bestScore: 0,
+      totalDistance: 0,
+      totalRaces: 0,
+      currentCar: 'starter',
+      ownedCars: ['starter'],
+      
+      // Race state
+      score: 0,
+      distance: 0,
+      speed: 0,
+      maxSpeed: 0,
+      coinsCollected: 0,
+      lane: 1, // 0=left, 1=center, 2=right
+      roadOffset: 0,
+      
+      obstacles: [],
+      coinItems: [],
+      
+      keys: {},
+      animFrame: null
+    };
+
+    // ============================================
+    // CANVAS SETUP
+    // ============================================
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // ============================================
+    // INPUT HANDLING
+    // ============================================
+    let laneSwitchCooldown = 0;
+
+    window.addEventListener('keydown', e => {
+      const key = e.key.toLowerCase();
+      game.keys[key] = true;
+      
+      if (game.state === 'playing') {
+        if ((key === 'a' || e.key === 'ArrowLeft') && laneSwitchCooldown === 0) {
+          if (game.lane > 0) {
+            game.lane--;
+            laneSwitchCooldown = 0.3;
+          }
+        }
+        if ((key === 'd' || e.key === 'ArrowRight') && laneSwitchCooldown === 0) {
+          if (game.lane < 2) {
+            game.lane++;
+            laneSwitchCooldown = 0.3;
+          }
+        }
+        if (e.key === 'Escape') {
+          endGame();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', e => {
+      game.keys[e.key.toLowerCase()] = false;
+    });
+
+    // ============================================
+    // RENDERING
+    // ============================================
+    function drawRoad() {
+      const w = canvas.width;
+      const h = canvas.height;
+      
+      // Sky gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h/2);
+      skyGrad.addColorStop(0, '#87CEEB');
+      skyGrad.addColorStop(1, '#4A90E2');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h/2);
+      
+      // Horizon line
+      ctx.fillStyle = '#2ecc71';
+      ctx.fillRect(0, h/2, w, h/2);
+      
+      // Road - simple straight perspective
+      const roadWidth = w * 0.6;
+      const roadLeft = (w - roadWidth) / 2;
+      
+      // Road base
+      ctx.fillStyle = '#34495e';
+      ctx.fillRect(roadLeft, h/2, roadWidth, h/2);
+      
+      // Road segments for animation
+      const segmentHeight = 40;
+      const numSegments = Math.ceil(h / segmentHeight) + 1;
+      const offset = (game.roadOffset * 2) % segmentHeight;
+      
+      for (let i = 0; i < numSegments; i++) {
+        const y = (h/2) + (i * segmentHeight) - offset;
+        
+        if ((i + Math.floor(game.roadOffset * 2 / segmentHeight)) % 2 === 0) {
+          ctx.fillStyle = '#2c3e50';
+          ctx.fillRect(roadLeft, y, roadWidth, segmentHeight);
+        }
+        
+        // Lane dividers
+        if ((i + Math.floor(game.roadOffset * 2 / segmentHeight)) % 2 === 1) {
+          ctx.fillStyle = 'white';
+          const laneWidth = roadWidth / 3;
+          const dividerWidth = 8;
+          const dividerHeight = 25;
+          
+          // Left lane divider
+          ctx.fillRect(roadLeft + laneWidth - dividerWidth/2, y + 7, dividerWidth, dividerHeight);
+          // Right lane divider
+          ctx.fillRect(roadLeft + laneWidth * 2 - dividerWidth/2, y + 7, dividerWidth, dividerHeight);
+        }
+      }
+      
+      // Road edges (red stripes)
+      ctx.fillStyle = '#e74c3c';
+      ctx.fillRect(roadLeft - 15, h/2, 15, h/2);
+      ctx.fillRect(roadLeft + roadWidth, h/2, 15, h/2);
+      
+      // Side grass details
+      ctx.fillStyle = '#27ae60';
+      for (let i = 0; i < 20; i++) {
+        const x = Math.random() * roadLeft;
+        const y = (h/2) + Math.random() * (h/2);
+        ctx.fillRect(x, y, 5, 5);
+      }
+      for (let i = 0; i < 20; i++) {
+        const x = roadLeft + roadWidth + 15 + Math.random() * roadLeft;
+        const y = (h/2) + Math.random() * (h/2);
+        ctx.fillRect(x, y, 5, 5);
+      }
+    }
+
+    function getLanePosition(lane) {
+      const w = canvas.width;
+      const roadWidth = w * 0.6;
+      const roadLeft = (w - roadWidth) / 2;
+      const laneWidth = roadWidth / 3;
+      
+      return roadLeft + (lane * laneWidth) + (laneWidth / 2);
+    }
+
+    function drawObstacles() {
+      const h = canvas.height;
+      
+      game.obstacles.forEach(obs => {
+        const screenDist = obs.distance - game.roadOffset;
+        if (screenDist < 0 || screenDist > 800) return;
+        
+        const y = h - screenDist;
+        if (y < h/2 || y > h + 100) return;
+        
+        const x = getLanePosition(obs.lane);
+        const size = 80;
+        
+        // Shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+        ctx.beginPath();
+        ctx.ellipse(x, y + 10, size*0.6, size*0.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Car body
+        ctx.fillStyle = obs.color;
+        ctx.fillRect(x - size/2, y - size, size, size * 0.7);
+        
+        // Car windows
+        ctx.fillStyle = 'rgba(100, 150, 200, 0.6)';
+        ctx.fillRect(x - size*0.35, y - size*0.85, size*0.6, size*0.3);
+        
+        // Wheels
+        ctx.fillStyle = '#1a1a1a';
+        ctx.fillRect(x - size*0.4, y - size*0.2, size*0.2, size*0.15);
+        ctx.fillRect(x + size*0.2, y - size*0.2, size*0.2, size*0.15);
+      });
+    }
+
+    function drawCoins() {
+      const h = canvas.height;
+      
+      game.coinItems.forEach(coin => {
+        if (coin.collected) return;
+        
+        const screenDist = coin.distance - game.roadOffset;
+        if (screenDist < 0 || screenDist > 800) return;
+        
+        const y = h - screenDist;
+        if (y < h/2 || y > h + 100) return;
+        
+        const x = getLanePosition(coin.lane);
+        const size = 40;
+        
+        // Coin with rotation
+        const rotation = (Date.now() / 500) % (Math.PI * 2);
+        ctx.save();
+        ctx.translate(x, y - 40);
+        ctx.rotate(rotation);
+        
+        // Coin gradient
+        const coinGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, size);
+        coinGrad.addColorStop(0, '#ffd700');
+        coinGrad.addColorStop(0.7, '#ffed4e');
+        coinGrad.addColorStop(1, '#ff8800');
+        
+        ctx.fillStyle = coinGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, size, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Coin border
+        ctx.strokeStyle = '#ff8800';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        
+        // Coin shine
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+        ctx.beginPath();
+        ctx.arc(-size*0.3, -size*0.3, size*0.35, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.restore();
+      });
+    }
+
+    function drawPlayerCar() {
+      const w = canvas.width;
+      const h = canvas.height;
+      
+      const playerY = h - 120;
+      const playerX = getLanePosition(game.lane);
+      
+      const car = CARS.find(c => c.id === game.currentCar);
+      
+      ctx.save();
+      
+      // Shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+      ctx.beginPath();
+      ctx.ellipse(playerX, playerY + 15, 65, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Car emoji
+      ctx.font = 'bold 110px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      
+      // Slight speed wobble
+      const wobble = Math.sin(Date.now() / 100) * (game.speed / 200);
+      ctx.translate(playerX, playerY);
+      ctx.rotate(wobble * 0.02);
+      
+      // Draw car with outline for better visibility
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+      ctx.lineWidth = 3;
+      ctx.strokeText(car.emoji, 0, 0);
+      ctx.fillText(car.emoji, 0, 0);
+      
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      drawRoad();
+      drawObstacles();
+      drawCoins();
+      drawPlayerCar();
+    }
+
+    // ============================================
+    // GAME LOGIC
+    // ============================================
+    function update(dt) {
+      const car = CARS.find(c => c.id === game.currentCar);
+      
+      // Speed control
+      if (game.keys.w || game.keys.arrowup) {
+        game.speed = Math.min(game.speed + car.accel * dt * 40, car.speed);
+      } else if (game.keys.s || game.keys.arrowdown) {
+        game.speed = Math.max(game.speed - 20 * dt * 40, 0);
+      } else {
+        // Auto-acceleration to minimum speed
+        if (game.speed < 100) {
+          game.speed = Math.min(game.speed + 5 * dt * 40, 100);
+        }
+      }
+      
+      // Track max speed
+      if (game.speed > game.maxSpeed) {
+        game.maxSpeed = game.speed;
+      }
+      
+      // Lane switch cooldown
+      if (laneSwitchCooldown > 0) {
+        laneSwitchCooldown = Math.max(0, laneSwitchCooldown - dt);
+      }
+      
+      // Movement
+      game.roadOffset += game.speed * dt * 2.5;
+      game.distance += game.speed * dt * 0.08;
+      game.score += Math.floor(game.speed * dt * 0.8);
+      
+      // Spawn obstacles - only one lane at a time
+      if (Math.random() < 0.008) {
+        const colors = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6'];
+        
+        // Pick a random lane, but make sure previous obstacle has passed
+        let newLane;
+        const lastObstacle = game.obstacles[game.obstacles.length - 1];
+        
+        if (!lastObstacle || (game.roadOffset - lastObstacle.distance) > -600) {
+          // Choose a different lane than the last obstacle if possible
+          const availableLanes = [0, 1, 2];
+          if (lastObstacle) {
+            const filtered = availableLanes.filter(l => l !== lastObstacle.lane);
+            newLane = filtered[Math.floor(Math.random() * filtered.length)];
+          } else {
+            newLane = Math.floor(Math.random() * 3);
+          }
+          
+          game.obstacles.push({
+            lane: newLane,
+            distance: game.roadOffset + 900,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+      
+      // Spawn coins
+      if (Math.random() < 0.02) {
+        game.coinItems.push({
+          lane: Math.floor(Math.random() * 3),
+          distance: game.roadOffset + 900,
+          collected: false
+        });
+      }
+      
+      // Collision detection - check distance from player
+      const playerDist = game.roadOffset;
+      
+      game.obstacles = game.obstacles.filter(obs => {
+        const distDiff = Math.abs(obs.distance - playerDist);
+        
+        if (distDiff < 60 && obs.lane === game.lane) {
+          endGame();
+          return false;
+        }
+        
+        return obs.distance > playerDist - 200;
+      });
+      
+      // Coin collection
+      game.coinItems = game.coinItems.filter(coin => {
+        if (coin.collected) return false;
+        
+        const distDiff = Math.abs(coin.distance - playerDist);
+        
+        if (distDiff < 60 && coin.lane === game.lane) {
+          coin.collected = true;
+          game.coinsCollected++;
+          return false;
+        }
+        
+        return coin.distance > playerDist - 200;
+      });
+      
+      // Update HUD
+      document.getElementById('hudScore').textContent = game.score.toLocaleString();
+      document.getElementById('hudCoins').textContent = '💰 ' + game.coinsCollected;
+      document.getElementById('hudDistance').textContent = Math.floor(game.distance) + 'm';
+      document.getElementById('speedValue').textContent = Math.floor(game.speed);
+    }
+
+    // ============================================
+    // GAME LOOP
+    // ============================================
+    let lastTime = 0;
+    
+    function gameLoop(time) {
+      if (game.state !== 'playing') return;
+      
+      const dt = Math.min((time - lastTime) / 1000, 0.05);
+      lastTime = time;
+      
+      update(dt);
+      render();
+      
+      game.animFrame = requestAnimationFrame(gameLoop);
+    }
+
+    // ============================================
+    // GAME FLOW
+    // ============================================
+    function startCountdown() {
+      hideAllScreens();
+      
+      let count = 3;
+      const overlay = document.createElement('div');
+      overlay.className = 'countdown-overlay';
+      overlay.innerHTML = `<div class="countdown-number">${count}</div>`;
+      document.getElementById('app').appendChild(overlay);
+      
+      const interval = setInterval(() => {
+        count--;
+        if (count > 0) {
+          overlay.querySelector('.countdown-number').textContent = count;
+          overlay.querySelector('.countdown-number').style.animation = 'none';
+          setTimeout(() => {
+            overlay.querySelector('.countdown-number').style.animation = 'countdownAnim 1s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+          }, 10);
+        } else {
+          overlay.querySelector('.countdown-number').textContent = 'GO!';
+          overlay.querySelector('.countdown-number').style.color = '#00ff88';
+          setTimeout(() => {
+            overlay.remove();
+            startGame();
+          }, 800);
+          clearInterval(interval);
+        }
+      }, 1000);
+    }
+
+    function startGame() {
+      game.state = 'playing';
+      game.score = 0;
+      game.distance = 0;
+      game.speed = 0;
+      game.maxSpeed = 0;
+      game.coinsCollected = 0;
+      game.lane = 1;
+      game.roadOffset = 0;
+      game.obstacles = [];
+      game.coinItems = [];
+      laneSwitchCooldown = 0;
+      
+      document.getElementById('gameHud').classList.remove('hidden');
+      
+      lastTime = performance.now();
+      gameLoop(lastTime);
+    }
+
+    function endGame() {
+      game.state = 'gameover';
+      
+      if (game.animFrame) {
+        cancelAnimationFrame(game.animFrame);
+      }
+      
+      document.getElementById('gameHud').classList.add('hidden');
+      
+      // Calculate rewards
+      const earnedCoins = Math.floor(game.score / 40) + game.coinsCollected * 2;
+      game.coins += earnedCoins;
+      game.totalRaces++;
+      game.totalDistance += game.distance;
+      
+      if (game.score > game.bestScore) {
+        game.bestScore = game.score;
+      }
+      
+      saveGame();
+      
+      // Update game over screen
+      document.getElementById('finalScore').textContent = game.score.toLocaleString();
+      document.getElementById('finalDistance').textContent = Math.floor(game.distance) + 'm';
+      document.getElementById('finalMaxSpeed').textContent = Math.floor(game.maxSpeed) + ' km/h';
+      document.getElementById('finalCoins').textContent = '💰 ' + game.coinsCollected;
+      document.getElementById('earnedCoins').textContent = earnedCoins;
+      
+      document.getElementById('gameOver').classList.remove('hidden');
+    }
+
+    function showMainMenu() {
+      hideAllScreens();
+      game.state = 'menu';
+      updateMenuStats();
+      document.getElementById('mainMenu').classList.remove('hidden');
+    }
+
+    function showGarage() {
+      hideAllScreens();
+      game.state = 'garage';
+      renderGarage();
+      document.getElementById('garage').classList.remove('hidden');
+    }
+
+    function hideAllScreens() {
+      document.getElementById('mainMenu').classList.add('hidden');
+      document.getElementById('garage').classList.add('hidden');
+      document.getElementById('gameOver').classList.add('hidden');
+      document.getElementById('gameHud').classList.add('hidden');
+    }
+
+    function updateMenuStats() {
+      document.getElementById('menuBestScore').textContent = game.bestScore.toLocaleString();
+      document.getElementById('menuTotalCoins').textContent = '💰 ' + game.coins.toLocaleString();
+      document.getElementById('menuDistance').textContent = (game.totalDistance / 1000).toFixed(1) + ' KM';
+      document.getElementById('menuRaces').textContent = game.totalRaces;
+    }
+
+    // ============================================
+    // GARAGE
+    // ============================================
+    function renderGarage() {
+      document.getElementById('garageBalance').textContent = game.coins.toLocaleString();
+      
+      const grid = document.getElementById('carsGrid');
+      grid.innerHTML = '';
+      
+      CARS.forEach(car => {
+        const isOwned = game.ownedCars.includes(car.id);
+        const isSelected = game.currentCar === car.id;
+        
+        const card = document.createElement('div');
+        card.className = 'car-card';
+        if (isOwned) card.classList.add('owned');
+        if (isSelected) card.classList.add('selected');
+        
+        let badge = '';
+        if (isSelected) {
+          badge = '<div class="car-badge selected-badge">SELECTED</div>';
+        } else if (isOwned) {
+          badge = '<div class="car-badge owned-badge">OWNED</div>';
+        }
+        
+        card.innerHTML = `
+          ${badge}
+          <div class="car-visual">${car.emoji}</div>
+          <div class="car-name">${car.name}</div>
+          <div class="car-specs">
+            <div class="spec-row">
+              <span>Top Speed</span>
+              <span>${car.speed} km/h</span>
+            </div>
+            <div class="spec-bar-container">
+              <div class="spec-bar" style="width: ${(car.speed/380)*100}%"></div>
+            </div>
+            <div class="spec-row">
+              <span>Acceleration</span>
+              <span>${car.accel}/10</span>
+            </div>
+            <div class="spec-bar-container">
+              <div class="spec-bar" style="width: ${car.accel*10}%"></div>
+            </div>
+            <div class="spec-row">
+              <span>Handling</span>
+              <span>${car.handling}/10</span>
+            </div>
+            <div class="spec-bar-container">
+              <div class="spec-bar" style="width: ${car.handling*10}%"></div>
+            </div>
+          </div>
+          <div class="car-price">${car.price > 0 ? '💰 ' + car.price.toLocaleString() : 'FREE'}</div>
+        `;
+        
+        if (!isSelected) {
+          const btn = document.createElement('button');
+          btn.className = 'car-btn';
+          
+          if (isOwned) {
+            btn.textContent = 'SELECT';
+            btn.classList.add('select');
+            btn.onclick = () => selectCar(car.id);
+          } else {
+            btn.textContent = 'BUY';
+            btn.classList.add('buy');
+            btn.disabled = game.coins < car.price;
+            btn.onclick = () => buyCar(car.id);
+          }
+          
+          card.appendChild(btn);
+        }
+        
+        grid.appendChild(card);
+      });
+    }
+
+    function buyCar(carId) {
+      const car = CARS.find(c => c.id === carId);
+      
+      if (game.coins < car.price) return;
+      
+      game.coins -= car.price;
+      game.ownedCars.push(carId);
+      game.currentCar = carId;
+      
+      saveGame();
+      renderGarage();
+    }
+
+    function selectCar(carId) {
+      game.currentCar = carId;
+      saveGame();
+      renderGarage();
+    }
+
+    // ============================================
+    // SAVE/LOAD
+    // ============================================
+    function saveGame() {
+      const saveData = {
+        coins: game.coins,
+        bestScore: game.bestScore,
+        totalDistance: game.totalDistance,
+        totalRaces: game.totalRaces,
+        currentCar: game.currentCar,
+        ownedCars: game.ownedCars
+      };
+      
+      localStorage.setItem('turboRacerSave', JSON.stringify(saveData));
+    }
+
+    function loadGame() {
+      const saved = localStorage.getItem('turboRacerSave');
+      
+      if (saved) {
+        const data = JSON.parse(saved);
+        game.coins = data.coins || 0;
+        game.bestScore = data.bestScore || 0;
+        game.totalDistance = data.totalDistance || 0;
+        game.totalRaces = data.totalRaces || 0;
+        game.currentCar = data.currentCar || 'starter';
+        game.ownedCars = data.ownedCars || ['starter'];
+      }
+    }
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    loadGame();
+    updateMenuStats();
+    render(); // Initial render for background
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a22ea73c3def51b',t:'MTc2Mzc1NjcyMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
